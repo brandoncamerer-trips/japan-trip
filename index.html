@@ -21,7 +21,7 @@
 <title>Japan Journey 2026</title>
 <script>
 // Cache freshness self-check: if the server has a newer build, reload once to it.
-const SITE_BUILD = "20261214-1059";
+const SITE_BUILD = "20261214-1104";
 (function () {
   try {
     if (!/^https?:$/.test(location.protocol)) return;
@@ -1664,6 +1664,19 @@ html[data-theme="dark"] .day-head {
 .plan-budget th:nth-child(2) {
   text-align: right;
   white-space: nowrap;
+}
+
+.paid-chip {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #1a7f37;
+  color: #fff;
+  font-size: 0.68em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  vertical-align: 1px;
 }
 
 .plan-budget tr.total td {
@@ -3537,17 +3550,17 @@ tr.best .opt-tag {
       <div style="overflow-x:auto"><table class="train-opts plan-budget">
         <thead><tr><th>Category</th><th>Estimate</th><th>Why</th></tr></thead>
         <tbody>
-          <tr><td>Flights &mdash; ZIPAIR Vancouver, 5 seats, round trip</td><td>$3,029.78</td><td>ZIPAIR Vancouver, 5 seated, taxes/fees in, 1 checked bag, confirmation IDCLME.</td></tr>
-          <tr><td>Vancouver &mdash; Airbnb, Jan 10&ndash;12, 2 nights (booked)</td><td>$614.07</td><td>Contemporary 4Br/4Ba Home, 7887 Montcalm St, reservation HMT5B5QQHP. Paid Dec 13.</td></tr>
+          <tr><td>Flights &mdash; ZIPAIR Vancouver, 5 seats, round trip</td><td>$3,029.78<span class="paid-chip">PAID</span></td><td>ZIPAIR Vancouver, 5 seated, taxes/fees in, 1 checked bag, confirmation IDCLME.</td></tr>
+          <tr><td>Vancouver &mdash; Airbnb, Jan 10&ndash;12, 2 nights (booked)</td><td>$614.07<span class="paid-chip">PAID</span></td><td>Contemporary 4Br/4Ba Home, 7887 Montcalm St, reservation HMT5B5QQHP. Paid Dec 13.</td></tr>
           <tr><td>First stay &mdash; Chiba Airbnb, Jan 13&ndash;16, 3 nights (booked)</td><td>$481.99</td><td>VOGUE Chiba, hosted by Masami, reservation HMKQKCDARY. Free cancellation before Jan 8, 3:00 PM.</td></tr>
-          <tr><td>Toyohashi &mdash; Yossy&rsquo;s house, Jan 16&ndash;31, 15 nights (booked)</td><td>$2,541.54</td><td>5-8 Maeda-minamicho 2-chome, reservation HMZNRE8PJP. $1,270.79 paid Dec 13, $1,270.75 charged Dec 31. Free cancellation before Dec 17, 4:00 PM.</td></tr>
+          <tr><td>Toyohashi &mdash; Yossy&rsquo;s house, Jan 16&ndash;31, 15 nights (booked)</td><td>$2,541.54<span class="paid-chip">&frac12; PAID</span></td><td>5-8 Maeda-minamicho 2-chome, reservation HMZNRE8PJP. $1,270.79 paid Dec 13, $1,270.75 charged Dec 31. Free cancellation before Dec 17, 4:00 PM.</td></tr>
           <tr><td>Lodging &mdash; Jan 31&ndash;Apr 7, 66 nights (not booked)</td><td>$8,279.76</td><td>Provisional estimate prorated from the earlier station-house plan ($11,039.68 / 88 nights &times; 66 nights). Actual cost depends on what we book for Feb&ndash;Apr.</td></tr>
-          <tr><td>Travel medical insurance &mdash; IMG Patriot Lite (bought Dec 13)</td><td>$649.30</td><td>Medicaid covers nothing abroad and tourists can&rsquo;t join Japan&rsquo;s health insurance. $1M medical / $1M evacuation, $250 deductible, 5 people, Jan 12&ndash;Apr 7.</td></tr>
+          <tr><td>Travel medical insurance &mdash; IMG Patriot Lite (bought Dec 13)</td><td>$649.30<span class="paid-chip">PAID</span></td><td>Medicaid covers nothing abroad and tourists can&rsquo;t join Japan&rsquo;s health insurance. $1M medical / $1M evacuation, $250 deductible, 5 people, Jan 12&ndash;Apr 7.</td></tr>
           <tr><td>Rental car &mdash; 3 months</td><td>$3,000</td><td>Mid-point between Minnkuru (~$1,350) and Toyota Noah (~$5,360). Minivan for 5 + luggage + 2 child seats.</td></tr>
           <tr><td>Gas</td><td>$400</td><td>~4,500 km of local and day-trip driving at &yen;170/L.</td></tr>
           <tr><td>Food &mdash; 3 months</td><td>$3,000</td><td>Mostly cooking; the itemized breakdown is $2,264, so $3,000 leaves headroom for GF/DF items.</td></tr>
           <tr><td>Trains &mdash; Narita &rarr; Chiba &rarr; Toyohashi, both ways</td><td>$600</td><td>Narita&ndash;Chiba is ~$5&ndash;7 per adult by JR; Toyohashi legs and day trips make up the rest.</td></tr>
-          <tr><td>International Driving Permit</td><td>$44.99</td><td>Obtained. Ordered Dec 9, order GW-342535D2B ($20 permit + $10 photo + $14.99 FedEx 2Day).</td></tr>
+          <tr><td>International Driving Permit</td><td>$44.99<span class="paid-chip">PAID</span></td><td>Obtained. Ordered Dec 9, order GW-342535D2B ($20 permit + $10 photo + $14.99 FedEx 2Day).</td></tr>
           <tr><td>Misc &mdash; data, tolls, local transit, activities</td><td>$1,000</td><td>Buffer for data, tolls, local transit, and activities.</td></tr>
           <tr class="total"><td>Total</td><td>$23,641.43</td><td>Straight sum of the lines &mdash; no contingency. Provisional: Jan 31&ndash;Apr 7 lodging is an estimate, not booked yet.</td></tr>
         </tbody>
@@ -5217,6 +5230,7 @@ window.addEventListener(
 // Every deploy to this site, newest first. Times are Pacific.
 // MAINTENANCE: prepend one entry per deploy (date, time, one-line summary).
 const CHANGELOG = [
+  { d: "2026-12-14", t: "11:04 AM", s: "Draft Plan budget: paid items marked \u2014 flights, Vancouver Airbnb, insurance, IDP paid; Toyohashi house half paid." },
   { d: "2026-12-14", t: "10:59 AM", s: "Draft Plan: phone plan changed to T-Mix More before departure (no International Pass); Prayer Team list now 31 people." },
   { d: "2026-12-13", t: "9:32 PM", s: "Draft Plan: Vancouver Airbnb booked Jan 10\u201312, $614.07; Toyohashi house booked Jan 16\u201331, $2,541.54; budget $23,641.43 with Jan 31\u2013Apr 7 lodging still estimated." },
   { d: "2026-12-13", t: "8:17 AM", s: "Draft Plan: International Driving Permit obtained." },
