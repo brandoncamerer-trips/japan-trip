@@ -21,7 +21,7 @@
 <title>Japan Journey 2026</title>
 <script>
 // Cache freshness self-check: if the server has a newer build, reload once to it.
-const SITE_BUILD = "20261214-1111";
+const SITE_BUILD = "20261216-1228";
 (function () {
   try {
     if (!/^https?:$/.test(location.protocol)) return;
@@ -1513,6 +1513,28 @@ html[data-theme="dark"] .day-head {
   font-size: 14px;
 }
 
+
+/* ---- Questions view ---- */
+.questions-view { padding: 4px 0 30px; }
+.question-card { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
+.question-title { font-weight:700; line-height:1.35; }
+.question-meta { font-size:12px; opacity:.65; margin-top:2px; }
+.question-details { font-size:14px; line-height:1.45; opacity:.85; margin-top:6px; white-space:pre-wrap; }
+.question-comments { margin-top:10px; border-top:1px solid var(--line); padding-top:8px; }
+.question-comment { font-size:14px; line-height:1.45; margin-bottom:8px; }
+.question-comment .qc-author { font-weight:700; }
+.question-comment .qc-when { font-size:12px; opacity:.6; }
+.question-comment-form { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.question-comment-form input[type="text"] { flex:0 1 130px; }
+.question-comment-form .qc-text { flex:1 1 220px; }
+.question-comment-form input, .question-form input, .question-form select, .question-form textarea {
+  box-sizing:border-box; padding:8px 10px; border:1px solid var(--line); border-radius:10px;
+  background:var(--card); color:var(--ink); font:inherit; font-size:14px; }
+.question-form { border:1px solid var(--line); background:var(--card); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
+.question-form input, .question-form select, .question-form textarea { width:100%; margin-bottom:8px; }
+.question-form label { display:block; font-size:12px; font-weight:600; opacity:.7; margin:0 0 4px; }
+.questions-empty { padding:18px 4px; color:var(--muted); font-size:14px; }
+
 /* ---- Ministry Notes view ---- */
 .ministry-view {
   padding: 4px 0 30px;
@@ -2866,7 +2888,7 @@ tr.best .opt-tag {
       <div
         class="last-updated"
         id="lastUpdated"
-      >Last updated: December 14, 2026</div>
+      >Last updated: December 16, 2026</div>
 
     </div>
   </section>
@@ -2889,6 +2911,13 @@ tr.best .opt-tag {
           aria-selected="false"
           type="button"
         >Connections</button>
+        <button
+          class="view-tab"
+          data-view="questions"
+          role="tab"
+          aria-selected="false"
+          type="button"
+        >Questions</button>
         <div class="archive-wrap">
           <button
             class="archive-toggle"
@@ -3092,6 +3121,41 @@ tr.best .opt-tag {
         <div class="person-card" data-person="paul-barreca"><div class="person-head"><div class="person-name">Paul Barreca</div><button class="person-edit" type="button" data-edit aria-label="Edit connection" title="Edit connection">✏️</button></div><div class="person-blurb">Executive Director of FIM; paul@fimworldwide.org.</div></div>
       </div>
       <div class="people-empty" id="peopleNoMatch" hidden>No connections match your search.</div>
+    </div>
+
+
+    <div id="questionsView" class="questions-view" hidden>
+      <div class="people-toolbar">
+        <input type="search" id="questionsSearch" class="search-box people-search" placeholder="Search questions…" aria-label="Search questions" autocomplete="off">
+        <button class="person-add-btn" id="addQuestionBtn" type="button">+ Add question</button>
+      </div>
+      <div class="question-form" id="questionForm" hidden>
+        <label>Question</label>
+        <input id="qfTitle" type="text" placeholder="What are we trying to figure out?" autocomplete="off">
+        <label>Category</label>
+        <select id="qfCat">
+          <option value="general">General</option>
+          <option value="housing">Housing</option>
+          <option value="churches">Churches &amp; Ministry</option>
+          <option value="money">Money &amp; Fundraising</option>
+          <option value="family">Family &amp; Kids</option>
+          <option value="logistics">Logistics &amp; Travel</option>
+          <option value="language">Language</option>
+          <option value="other">Other</option>
+        </select>
+        <label>Your name</label>
+        <input id="qfAuthor" type="text" placeholder="Name" autocomplete="off">
+        <label>Details (optional)</label>
+        <textarea id="qfDetails" rows="3" placeholder="Context, links, what we know so far…"></textarea>
+        <div class="person-actions">
+          <button class="person-save" id="qfSave" type="button">Save question</button>
+          <button class="person-cancel" id="qfCancel" type="button">Cancel</button>
+          <span class="person-status" id="qfStatus"></span>
+        </div>
+      </div>
+      <div id="questionsList"></div>
+      <div class="questions-empty" id="questionsEmpty" hidden>No questions yet. Add the first one.</div>
+      <div class="questions-empty" id="questionsNoMatch" hidden>No questions match your search.</div>
     </div>
 
 <div id="ministryView" class="ministry-view" hidden>
@@ -5612,6 +5676,7 @@ document.querySelectorAll(".view-tab").forEach(tab => {
     document.getElementById("map").hidden = view !== "map";
     document.getElementById("trainView").hidden = view !== "trains";
     document.getElementById("peopleView").hidden = view !== "people";
+    document.getElementById("questionsView").hidden = view !== "questions";
     document.getElementById("ministryView").hidden = view !== "ministry";
     document.getElementById("planView").hidden = view !== "plan";
     document.getElementById("linksView").hidden = view !== "links";
@@ -5627,6 +5692,7 @@ document.querySelectorAll(".view-tab").forEach(tab => {
       if (view !== "snake" && window.snakeOnHide) snakeOnHide();
     }
     if (view === "people" && window.peopleOnShow) peopleOnShow();
+    if (view === "questions" && window.questionsOnShow) questionsOnShow();
   });
 });
 
@@ -6179,6 +6245,285 @@ const NOTES_CONFIG = {
   anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwbnRicHFqdGN2YnlqbGVwcXZ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODU5NzIsImV4cCI6MjEwOTI2MTk3Mn0.b2DtiO42sECoryq_mlqeUE0jQrAFPmQriM62hHGwlfo"
 };
 
+
+
+// ---- Questions tab: shared questions + comments, categorized like Connections ----
+// Stored in the same Supabase row as Connections, under blurbs["questions:list"],
+// so no schema change is needed. push() GETs and merges first, like Connections,
+// so a stale tab cannot wipe connection edits (or vice versa).
+window.questionsOnShow = function () {};
+(function () {
+  const view = document.getElementById("questionsView");
+  if (!view) return;
+  const CATS = [
+    ["general", "General"], ["housing", "Housing"], ["churches", "Churches & Ministry"],
+    ["money", "Money & Fundraising"], ["family", "Family & Kids"],
+    ["logistics", "Logistics & Travel"], ["language", "Language"], ["other", "Other"]
+  ];
+  const CACHE_KEY = "questionsV1";
+  const NAME_KEY = "questionsAuthorName";
+  let questions = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+    if (Array.isArray(raw)) questions = raw;
+  } catch (e) { questions = []; }
+  const listEl = document.getElementById("questionsList");
+  const emptyEl = document.getElementById("questionsEmpty");
+  const noMatchEl = document.getElementById("questionsNoMatch");
+  const searchEl = document.getElementById("questionsSearch");
+  function headers(extra) {
+    return Object.assign({ "apikey": NOTES_CONFIG.anonKey, "Authorization": "Bearer " + NOTES_CONFIG.anonKey }, extra || {});
+  }
+  function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify(questions)); } catch (e) {} }
+  function myName() { try { return localStorage.getItem(NAME_KEY) || ""; } catch (e) { return ""; } }
+  function setMyName(n) { try { if (n) localStorage.setItem(NAME_KEY, n); } catch (e) {} }
+  function uid() { return "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function when(ts) {
+    if (!ts) return "";
+    const d = new Date(ts);
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + ", " +
+           d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+  function mergeQuestions(serverList, localList) {
+    const byId = {};
+    (serverList || []).forEach(q => { if (q && q.id) byId[q.id] = q; });
+    (localList || []).forEach(q => {
+      if (!q || !q.id) return;
+      const srv = byId[q.id];
+      if (!srv) { byId[q.id] = q; return; }
+      // Union comments by id; local copy wins for title/category/details.
+      const comments = {};
+      (srv.comments || []).forEach(c => { if (c && c.id) comments[c.id] = c; });
+      (q.comments || []).forEach(c => { if (c && c.id) comments[c.id] = c; });
+      const merged = Object.assign({}, srv, q);
+      merged.comments = Object.keys(comments).map(k => comments[k])
+        .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      byId[q.id] = merged;
+    });
+    return Object.keys(byId).map(k => byId[k]).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  }
+  async function pull() {
+    if (typeof NOTES_CONFIG === "undefined") return;
+    try {
+      const res = await fetch(NOTES_CONFIG.url + "/rest/v1/connections_edits?select=blurbs&id=eq.1", { headers: headers() });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!rows.length || !rows[0].blurbs) return;
+      const serverList = rows[0].blurbs["questions:list"];
+      if (Array.isArray(serverList)) {
+        questions = mergeQuestions(serverList, questions);
+        saveCache(); render();
+      }
+    } catch (e) {}
+  }
+  async function push() {
+    if (typeof NOTES_CONFIG === "undefined") return false;
+    try {
+      let blurbs = {}, added = undefined;
+      try {
+        const getRes = await fetch(NOTES_CONFIG.url + "/rest/v1/connections_edits?select=blurbs,added&id=eq.1", { headers: headers() });
+        if (getRes.ok) {
+          const rows = await getRes.json();
+          if (rows.length) {
+            blurbs = rows[0].blurbs || {};
+            added = rows[0].added;
+            const serverList = blurbs["questions:list"];
+            if (Array.isArray(serverList)) questions = mergeQuestions(serverList, questions);
+          }
+        }
+      } catch (e) {}
+      blurbs["questions:list"] = questions;
+      const body = { blurbs: blurbs, updated_at: new Date().toISOString() };
+      if (added !== undefined) body.added = added;
+      const res = await fetch(NOTES_CONFIG.url + "/rest/v1/connections_edits?id=eq.1", {
+        method: "PATCH",
+        headers: headers({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
+        body: JSON.stringify(body)
+      });
+      if (res.ok) { saveCache(); render(); }
+      return res.ok;
+    } catch (e) { return false; }
+  }
+  window.questionsOnShow = function () { pull(); };
+
+  function render() {
+    const q = searchEl ? (searchEl.value || "").trim().toLowerCase() : "";
+    listEl.innerHTML = "";
+    let visible = 0;
+    CATS.forEach(([cat, label]) => {
+      const inCat = questions.filter(item => (item.cat || "general") === cat)
+        .filter(item => {
+          if (!q) return true;
+          const hay = [item.title, item.details, item.author]
+            .concat((item.comments || []).map(c => c.author + " " + c.text))
+            .join(" ").toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+      if (!inCat.length) return;
+      const head = document.createElement("div");
+      head.className = "people-group";
+      head.textContent = label;
+      listEl.appendChild(head);
+      inCat.forEach(item => { listEl.appendChild(makeCard(item)); visible++; });
+    });
+    emptyEl.hidden = questions.length !== 0;
+    noMatchEl.hidden = !(q && visible === 0 && questions.length !== 0);
+  }
+  function makeCard(item) {
+    const card = document.createElement("div");
+    card.className = "question-card";
+    card.setAttribute("data-question", item.id);
+    const head = document.createElement("div");
+    head.className = "person-head";
+    const title = document.createElement("div");
+    title.className = "question-title";
+    title.textContent = item.title || "";
+    const editBtn = document.createElement("button");
+    editBtn.className = "person-edit";
+    editBtn.type = "button";
+    editBtn.setAttribute("data-qedit", "");
+    editBtn.setAttribute("aria-label", "Edit question");
+    editBtn.title = "Edit question";
+    editBtn.textContent = "✏️";
+    head.appendChild(title); head.appendChild(editBtn);
+    card.appendChild(head);
+    const meta = document.createElement("div");
+    meta.className = "question-meta";
+    meta.textContent = (item.author ? item.author + " · " : "") + when(item.ts);
+    card.appendChild(meta);
+    if (item.details) {
+      const det = document.createElement("div");
+      det.className = "question-details";
+      det.textContent = item.details;
+      card.appendChild(det);
+    }
+    const commentsEl = document.createElement("div");
+    commentsEl.className = "question-comments";
+    (item.comments || []).forEach(c => {
+      const row = document.createElement("div");
+      row.className = "question-comment";
+      const author = document.createElement("span");
+      author.className = "qc-author";
+      author.textContent = (c.author || "Someone") + ": ";
+      const text = document.createElement("span");
+      text.textContent = c.text || "";
+      const ts = document.createElement("span");
+      ts.className = "qc-when";
+      ts.textContent = c.ts ? "  " + when(c.ts) : "";
+      row.appendChild(author); row.appendChild(text); row.appendChild(ts);
+      commentsEl.appendChild(row);
+    });
+    const form = document.createElement("div");
+    form.className = "question-comment-form";
+    const nameIn = document.createElement("input");
+    nameIn.type = "text"; nameIn.placeholder = "Name"; nameIn.className = "qc-name";
+    nameIn.value = myName();
+    const textIn = document.createElement("input");
+    textIn.type = "text"; textIn.placeholder = "Add a comment…"; textIn.className = "qc-text";
+    const btn = document.createElement("button");
+    btn.className = "person-save"; btn.type = "button"; btn.textContent = "Comment";
+    btn.setAttribute("data-qcomment", "");
+    form.appendChild(nameIn); form.appendChild(textIn); form.appendChild(btn);
+    commentsEl.appendChild(form);
+    card.appendChild(commentsEl);
+    return card;
+  }
+  function openEditor(card, item) {
+    if (card.querySelector(".question-editor")) return;
+    const editor = document.createElement("div");
+    editor.className = "question-form question-editor";
+    editor.innerHTML = '<label>Question</label><input class="qe-title" type="text" autocomplete="off">' +
+      '<label>Category</label><select class="qe-cat"></select>' +
+      '<label>Details</label><textarea class="qe-details" rows="3"></textarea>' +
+      '<div class="person-actions"><button class="person-save" type="button" data-qsave>Save</button>' +
+      '<button class="person-cancel" type="button" data-qcancel>Cancel</button>' +
+      '<button class="person-cancel" type="button" data-qdelete>Delete question</button>' +
+      '<span class="person-status"></span></div>';
+    editor.querySelector(".qe-title").value = item.title || "";
+    const sel = editor.querySelector(".qe-cat");
+    CATS.forEach(([v, l]) => {
+      const o = document.createElement("option"); o.value = v; o.textContent = l; sel.appendChild(o);
+    });
+    sel.value = item.cat || "general";
+    editor.querySelector(".qe-details").value = item.details || "";
+    card.appendChild(editor);
+    editor.querySelector(".qe-title").focus();
+  }
+  view.addEventListener("click", async (e) => {
+    const card = e.target.closest ? e.target.closest(".question-card") : null;
+    if (!card) return;
+    const item = questions.find(x => x.id === card.getAttribute("data-question"));
+    if (!item) return;
+    if (e.target.closest("[data-qedit]")) { openEditor(card, item); return; }
+    if (e.target.closest("[data-qcancel]")) { render(); return; }
+    if (e.target.closest("[data-qdelete]")) {
+      if (!confirm("Delete this question and its comments?")) return;
+      questions = questions.filter(x => x.id !== item.id);
+      saveCache(); render(); await push(); return;
+    }
+    if (e.target.closest("[data-qsave]")) {
+      const editor = card.querySelector(".question-editor");
+      const title = editor.querySelector(".qe-title").value.trim();
+      if (!title) return;
+      item.title = title;
+      item.cat = editor.querySelector(".qe-cat").value;
+      item.details = editor.querySelector(".qe-details").value.trim();
+      saveCache(); render(); await push(); return;
+    }
+    if (e.target.closest("[data-qcomment]")) {
+      const name = card.querySelector(".qc-name").value.trim();
+      const text = card.querySelector(".qc-text").value.trim();
+      if (!text) return;
+      setMyName(name);
+      item.comments = item.comments || [];
+      item.comments.push({ id: uid(), author: name || "Someone", text: text, ts: Date.now() });
+      saveCache(); render(); await push(); return;
+    }
+  });
+  view.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.classList && e.target.classList.contains("qc-text")) {
+      e.preventDefault();
+      const btn = e.target.closest(".question-card").querySelector("[data-qcomment]");
+      if (btn) btn.click();
+    }
+  });
+  if (searchEl) searchEl.addEventListener("input", render);
+
+  const form = document.getElementById("questionForm");
+  const addBtn = document.getElementById("addQuestionBtn");
+  if (addBtn && form) {
+    addBtn.addEventListener("click", () => {
+      form.hidden = !form.hidden;
+      if (!form.hidden) {
+        document.getElementById("qfAuthor").value = myName();
+        document.getElementById("qfTitle").focus();
+      }
+    });
+    document.getElementById("qfCancel").addEventListener("click", () => { form.hidden = true; });
+    document.getElementById("qfSave").addEventListener("click", async () => {
+      const title = document.getElementById("qfTitle").value.trim();
+      const status = document.getElementById("qfStatus");
+      if (!title) { status.textContent = "Add a question first."; return; }
+      const author = document.getElementById("qfAuthor").value.trim();
+      setMyName(author);
+      questions.unshift({
+        id: uid(), title: title,
+        cat: document.getElementById("qfCat").value || "general",
+        author: author,
+        details: document.getElementById("qfDetails").value.trim(),
+        ts: Date.now(), comments: []
+      });
+      document.getElementById("qfTitle").value = "";
+      document.getElementById("qfDetails").value = "";
+      form.hidden = true;
+      saveCache(); render();
+      const ok = await push();
+      if (!ok) status.textContent = "Saved on this device; will sync next time.";
+    });
+  }
+  render();
+  setTimeout(pull, 0);
+})();
 
 // ---- Snake game (Snake tab) ----
 (function () {
