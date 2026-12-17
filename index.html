@@ -21,7 +21,7 @@
 <title>Japan Journey 2026</title>
 <script>
 // Cache freshness self-check: if the server has a newer build, reload once to it.
-const SITE_BUILD = "20261217-0629";
+const SITE_BUILD = "20261217-0642";
 (function () {
   try {
     if (!/^https?:$/.test(location.protocol)) return;
@@ -1522,9 +1522,10 @@ html[data-theme="dark"] .day-head {
 .question-details { font-size:14px; line-height:1.45; opacity:.85; margin-top:6px; white-space:pre-wrap; }
 .question-comments { margin-top:12px; padding-top:2px; }
 .qc-divider { width:calc(100% + 28px); height:1px; background:var(--line); margin:0 -14px 10px; }
-.question-comment { font-size:14px; line-height:1.45; margin-bottom:8px; }
+.question-comment { font-size:14px; line-height:1.45; margin-bottom:8px; background:#dbeafe; color:#1e3a5f; border-radius:18px; padding:8px 12px; max-width:85%; width:fit-content; }
+@media (prefers-color-scheme: dark) { .question-comment { background:#1d4ed8; color:#eff6ff; } }
 .question-comment .qc-author { font-weight:700; }
-.question-comment .qc-when { font-size:12px; opacity:.6; }
+.question-comment .qc-when { font-size:11px; opacity:.6; display:block; margin-top:2px; }
 .questions-view .people-group { cursor:pointer; }
 .question-comment-form[hidden] { display:none; }
 .question-comment-form { display:flex; flex-direction:column; gap:6px; align-items:flex-start; margin-top:8px; }
@@ -6490,8 +6491,9 @@ window.questionsOnShow = function () {};
     if (!item) return;
     if (e.target.closest("[data-qaddcomment]")) {
       const f = card.querySelector(".question-comment-form");
-      f.hidden = !f.hidden;
-      if (!f.hidden) { const t = f.querySelector(".qc-text"); if (t) t.focus(); }
+      f.hidden = false;
+      e.target.closest("[data-qaddcomment]").hidden = true;
+      const t = f.querySelector(".qc-text"); if (t) t.focus();
       return;
     }
     if (e.target.closest("[data-qedit]")) { openEditor(card, item); return; }
