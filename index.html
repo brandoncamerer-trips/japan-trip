@@ -21,7 +21,7 @@
 <title>Japan Journey 2026</title>
 <script>
 // Cache freshness self-check: if the server has a newer build, reload once to it.
-const SITE_BUILD = "20261216-1228";
+const SITE_BUILD = "20261216-1650";
 (function () {
   try {
     if (!/^https?:$/.test(location.protocol)) return;
@@ -1520,14 +1520,16 @@ html[data-theme="dark"] .day-head {
 .question-title { font-weight:700; line-height:1.35; }
 .question-meta { font-size:12px; opacity:.65; margin-top:2px; }
 .question-details { font-size:14px; line-height:1.45; opacity:.85; margin-top:6px; white-space:pre-wrap; }
-.question-comments { margin-top:10px; border-top:1px solid var(--line); padding-top:8px; }
+.question-comments { margin-top:12px; padding-top:2px; }
+.qc-divider { width:56px; height:3px; border-radius:999px; background:var(--line); margin:0 auto 10px; }
 .question-comment { font-size:14px; line-height:1.45; margin-bottom:8px; }
 .question-comment .qc-author { font-weight:700; }
 .question-comment .qc-when { font-size:12px; opacity:.6; }
-.question-comment-form { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
-.question-comment-form input[type="text"] { flex:0 1 130px; }
+.question-comment-form { display:flex; flex-direction:column; gap:6px; align-items:flex-start; margin-top:8px; }
+.qc-row { display:flex; gap:6px; flex-wrap:wrap; width:100%; }
+.question-comment-form .qc-name { flex:0 1 130px; }
 .question-comment-form .qc-text { flex:1 1 220px; }
-.question-comment-form input, .question-form input, .question-form select, .question-form textarea {
+.question-comment-form input, .question-comment-form select, .question-form input, .question-form select, .question-form textarea {
   box-sizing:border-box; padding:8px 10px; border:1px solid var(--line); border-radius:10px;
   background:var(--card); color:var(--ink); font:inherit; font-size:14px; }
 .question-form { border:1px solid var(--line); background:var(--card); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
@@ -3144,7 +3146,10 @@ tr.best .opt-tag {
           <option value="other">Other</option>
         </select>
         <label>Your name</label>
-        <input id="qfAuthor" type="text" placeholder="Name" autocomplete="off">
+        <select id="qfAuthor">
+          <option value="Shane" selected>Shane</option>
+          <option value="Brandon">Brandon</option>
+        </select>
         <label>Details (optional)</label>
         <textarea id="qfDetails" rows="3" placeholder="Context, links, what we know so far…"></textarea>
         <div class="person-actions">
@@ -6275,8 +6280,16 @@ window.questionsOnShow = function () {};
     return Object.assign({ "apikey": NOTES_CONFIG.anonKey, "Authorization": "Bearer " + NOTES_CONFIG.anonKey }, extra || {});
   }
   function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify(questions)); } catch (e) {} }
-  function myName() { try { return localStorage.getItem(NAME_KEY) || ""; } catch (e) { return ""; } }
-  function setMyName(n) { try { if (n) localStorage.setItem(NAME_KEY, n); } catch (e) {} }
+  const NAMES = ["Shane", "Brandon"];
+  function myName() { try { const n = localStorage.getItem(NAME_KEY); return NAMES.includes(n) ? n : "Shane"; } catch (e) { return "Shane"; } }
+  function setMyName(n) { try { if (NAMES.includes(n)) localStorage.setItem(NAME_KEY, n); } catch (e) {} }
+  function nameSelect(cls) {
+    const sel = document.createElement("select");
+    sel.className = cls;
+    NAMES.forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
+    sel.value = myName();
+    return sel;
+  }
   function uid() { return "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function when(ts) {
     if (!ts) return "";
@@ -6399,6 +6412,9 @@ window.questionsOnShow = function () {};
     }
     const commentsEl = document.createElement("div");
     commentsEl.className = "question-comments";
+    const divider = document.createElement("div");
+    divider.className = "qc-divider";
+    commentsEl.appendChild(divider);
     (item.comments || []).forEach(c => {
       const row = document.createElement("div");
       row.className = "question-comment";
@@ -6415,15 +6431,16 @@ window.questionsOnShow = function () {};
     });
     const form = document.createElement("div");
     form.className = "question-comment-form";
-    const nameIn = document.createElement("input");
-    nameIn.type = "text"; nameIn.placeholder = "Name"; nameIn.className = "qc-name";
-    nameIn.value = myName();
+    const row = document.createElement("div");
+    row.className = "qc-row";
+    const nameIn = nameSelect("qc-name");
     const textIn = document.createElement("input");
     textIn.type = "text"; textIn.placeholder = "Add a comment…"; textIn.className = "qc-text";
     const btn = document.createElement("button");
     btn.className = "person-save"; btn.type = "button"; btn.textContent = "Comment";
     btn.setAttribute("data-qcomment", "");
-    form.appendChild(nameIn); form.appendChild(textIn); form.appendChild(btn);
+    row.appendChild(nameIn); row.appendChild(textIn);
+    form.appendChild(row); form.appendChild(btn);
     commentsEl.appendChild(form);
     card.appendChild(commentsEl);
     return card;
