@@ -21,7 +21,7 @@
 <title>Japan Journey 2026</title>
 <script>
 // Cache freshness self-check: if the server has a newer build, reload once to it.
-const SITE_BUILD = "20261217-0531";
+const SITE_BUILD = "20261217-0629";
 (function () {
   try {
     if (!/^https?:$/.test(location.protocol)) return;
@@ -1518,13 +1518,15 @@ html[data-theme="dark"] .day-head {
 .questions-view { padding: 4px 0 30px; }
 .question-card { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
 .question-title { font-weight:700; line-height:1.35; }
-.question-meta { font-size:12px; opacity:.65; margin-top:2px; }
+.question-meta { font-size:12px; opacity:.65; margin-bottom:4px; }
 .question-details { font-size:14px; line-height:1.45; opacity:.85; margin-top:6px; white-space:pre-wrap; }
 .question-comments { margin-top:12px; padding-top:2px; }
 .qc-divider { width:calc(100% + 28px); height:1px; background:var(--line); margin:0 -14px 10px; }
 .question-comment { font-size:14px; line-height:1.45; margin-bottom:8px; }
 .question-comment .qc-author { font-weight:700; }
 .question-comment .qc-when { font-size:12px; opacity:.6; }
+.questions-view .people-group { cursor:pointer; }
+.question-comment-form[hidden] { display:none; }
 .question-comment-form { display:flex; flex-direction:column; gap:6px; align-items:flex-start; margin-top:8px; }
 .qc-row { display:flex; gap:6px; flex-wrap:wrap; width:100%; }
 .question-comment-form .qc-name { flex:0 1 130px; }
@@ -6268,6 +6270,7 @@ window.questionsOnShow = function () {};
   const CACHE_KEY = "questionsV1";
   const NAME_KEY = "questionsAuthorName";
   let questions = [];
+  const collapsedCats = {};
   try {
     const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
     if (Array.isArray(raw)) questions = raw;
@@ -6374,10 +6377,13 @@ window.questionsOnShow = function () {};
         });
       if (!inCat.length) return;
       const head = document.createElement("div");
-      head.className = "people-group";
+      head.className = "people-group" + (collapsedCats[cat] && !q ? " collapsed" : "");
+      head.setAttribute("data-qcat", cat);
       head.textContent = label;
       listEl.appendChild(head);
-      inCat.forEach(item => { listEl.appendChild(makeCard(item)); visible++; });
+      if (!(collapsedCats[cat] && !q)) {
+        inCat.forEach(item => { listEl.appendChild(makeCard(item)); visible++; });
+      } else { visible += inCat.length; }
     });
     emptyEl.hidden = questions.length !== 0;
     noMatchEl.hidden = !(q && visible === 0 && questions.length !== 0);
@@ -6399,11 +6405,11 @@ window.questionsOnShow = function () {};
     editBtn.title = "Edit question";
     editBtn.textContent = "✏️";
     head.appendChild(title); head.appendChild(editBtn);
-    card.appendChild(head);
     const meta = document.createElement("div");
     meta.className = "question-meta";
     meta.textContent = (item.author ? item.author + " · " : "") + when(item.ts);
     card.appendChild(meta);
+    card.appendChild(head);
     if (item.details) {
       const det = document.createElement("div");
       det.className = "question-details";
@@ -6429,15 +6435,20 @@ window.questionsOnShow = function () {};
       row.appendChild(author); row.appendChild(text); row.appendChild(ts);
       commentsEl.appendChild(row);
     });
+    const addBtn = document.createElement("button");
+    addBtn.className = "person-save"; addBtn.type = "button"; addBtn.textContent = "Add comment";
+    addBtn.setAttribute("data-qaddcomment", "");
+    commentsEl.appendChild(addBtn);
     const form = document.createElement("div");
     form.className = "question-comment-form";
+    form.hidden = true;
     const row = document.createElement("div");
     row.className = "qc-row";
     const nameIn = nameSelect("qc-name");
     const textIn = document.createElement("input");
     textIn.type = "text"; textIn.placeholder = "Add a comment…"; textIn.className = "qc-text";
     const btn = document.createElement("button");
-    btn.className = "person-save"; btn.type = "button"; btn.textContent = "Comment";
+    btn.className = "person-save"; btn.type = "button"; btn.textContent = "Submit";
     btn.setAttribute("data-qcomment", "");
     row.appendChild(nameIn); row.appendChild(textIn);
     form.appendChild(row); form.appendChild(btn);
@@ -6467,10 +6478,22 @@ window.questionsOnShow = function () {};
     editor.querySelector(".qe-title").focus();
   }
   view.addEventListener("click", async (e) => {
+    const catHead = e.target.closest ? e.target.closest("[data-qcat]") : null;
+    if (catHead) {
+      const cat = catHead.getAttribute("data-qcat");
+      collapsedCats[cat] = !collapsedCats[cat];
+      render(); return;
+    }
     const card = e.target.closest ? e.target.closest(".question-card") : null;
     if (!card) return;
     const item = questions.find(x => x.id === card.getAttribute("data-question"));
     if (!item) return;
+    if (e.target.closest("[data-qaddcomment]")) {
+      const f = card.querySelector(".question-comment-form");
+      f.hidden = !f.hidden;
+      if (!f.hidden) { const t = f.querySelector(".qc-text"); if (t) t.focus(); }
+      return;
+    }
     if (e.target.closest("[data-qedit]")) { openEditor(card, item); return; }
     if (e.target.closest("[data-qcancel]")) { render(); return; }
     if (e.target.closest("[data-qdelete]")) {
