@@ -21,7 +21,7 @@
 <title>Japan Journey 2026</title>
 <script>
 // Cache freshness self-check: if the server has a newer build, reload once to it.
-const SITE_BUILD = "20261219-1951";
+const SITE_BUILD = "20261220-1144";
 (function () {
   try {
     if (!/^https?:$/.test(location.protocol)) return;
@@ -2893,7 +2893,7 @@ tr.best .opt-tag {
       <div
         class="last-updated"
         id="lastUpdated"
-      >Last updated: December 17, 2026</div>
+      >Last updated: December 20, 2026</div>
 
     </div>
   </section>
@@ -3774,10 +3774,29 @@ tr.best .opt-tag {
     <div id="languageView" class="language-view" hidden>
       <div class="notes-card language-card">
         <h2 class="notes-title">Language</h2>
-        <div class="kana-frame-wrap">
+        <div class="kana-font-row" role="tablist" aria-label="Language">
+          <button type="button" class="kana-font-btn active" id="langTabLearning" role="tab" aria-selected="true">Learning</button>
+          <button type="button" class="kana-font-btn" id="langTabQuizzes" role="tab" aria-selected="false">Quizzes</button>
+        </div>
+        <div class="kana-frame-wrap" id="langPanelLearning" style="margin-top:14px">
+          <iframe class="kana-frame" src="https://www.tofugu.com/japanese/learn-katakana/" title="Tofugu learn katakana" loading="lazy"></iframe>
+          <p class="kana-frame-fallback">If it does not load here, <a href="https://www.tofugu.com/japanese/learn-katakana/" target="_blank" rel="noopener">open Tofugu's katakana guide</a>.</p>
+        </div>
+        <div class="kana-frame-wrap" id="langPanelQuizzes" style="margin-top:14px" hidden>
           <iframe class="kana-frame" src="https://kana-quiz.tofugu.com/" title="Tofugu kana quiz" loading="lazy"></iframe>
           <p class="kana-frame-fallback">If the quiz does not load here, <a href="https://kana-quiz.tofugu.com/" target="_blank" rel="noopener">open the Tofugu kana quiz</a>.</p>
         </div>
+        <script>
+        (function(){
+          var l=document.getElementById('langTabLearning'),q=document.getElementById('langTabQuizzes'),
+              pl=document.getElementById('langPanelLearning'),pq=document.getElementById('langPanelQuizzes');
+          function show(learn){pl.hidden=!learn;pq.hidden=learn;
+            l.classList.toggle('active',learn);q.classList.toggle('active',!learn);
+            l.setAttribute('aria-selected',learn);q.setAttribute('aria-selected',!learn);}
+          l.addEventListener('click',function(){show(true)});
+          q.addEventListener('click',function(){show(false)});
+        })();
+        </script>
       </div>
     </div>
   </section>
