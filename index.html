@@ -21,7 +21,7 @@
 <title>Japan Journey 2026</title>
 <script>
 // Cache freshness self-check: if the server has a newer build, reload once to it.
-const SITE_BUILD = "20261223-1049";
+const SITE_BUILD = "20261223-1113";
 (function () {
   try {
     if (!/^https?:$/.test(location.protocol)) return;
@@ -1459,10 +1459,8 @@ html[data-theme="dark"] .day-head {
   margin-bottom: 4px;
 }
 
-.people-search {
-  flex: 1 1 auto;
-  max-width: 320px;
-}
+.people-search-wrap{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0}
+.people-search{flex:1 1 auto;max-width:320px;min-width:0}
 
 .people-empty {
   padding: 18px 4px;
@@ -1494,61 +1492,15 @@ html[data-theme="dark"] .day-head {
 .people-map-wrap { padding: 8px 0 20px; }
 .people-map-wrap[hidden] { display: none; }
 .people-map-note { font-size: 13px; opacity: .7; margin: 2px 0 8px; }
-.people-map-box {
-  position: relative;
-  width: min(560px, 100%);
-  aspect-ratio: 9 / 10;
-  max-height: 72vh;
-  margin: 0 auto;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--card);
-  overflow: hidden;
-  touch-action: none;
-}
-.people-map-inner { position: absolute; inset: 0; transform-origin: 50% 50%; }
-.people-map-inner svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.people-map-land { fill: var(--line); stroke: var(--muted); stroke-width: .7; stroke-linejoin: round; opacity: .85; }
-.people-map-pin {
-  position: absolute;
-  width: 22px; height: 22px;
-  margin: -11px 0 0 -11px;
-  padding: 0;
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-  border: 2px solid #fff;
-  background: #c0392b;
-  box-shadow: 0 1px 4px rgba(0,0,0,.35);
-  cursor: pointer;
-}
-.people-map-pin::after {
-  content: ""; position: absolute; inset: 5px;
-  border-radius: 50%; background: #fff;
-}
-.people-map-pin.selected { background: var(--navy); z-index: 3; }
-.people-map-zoom {
-  position: absolute; right: 8px; top: 8px; z-index: 4;
-  display: flex; flex-direction: column; gap: 6px;
-}
-.people-map-zoom button {
-  width: 32px; height: 32px; padding: 0;
-  border: 1px solid var(--line); border-radius: 8px;
-  background: var(--card); color: var(--ink);
-  font: inherit; font-size: 17px; line-height: 1; cursor: pointer;
-}
-.people-map-info {
-  width: min(560px, 100%);
-  margin: 10px auto 0;
-  border: 1px solid var(--line);
-  background: var(--card);
-  border-radius: 14px;
-  padding: 12px 14px;
-  box-sizing: border-box;
-  font-size: 14px; line-height: 1.45;
-}
-.people-map-info[hidden] { display: none; }
-.people-map-info .pmi-name { font-weight: 700; }
-.people-map-info .pmi-meta { font-size: 12px; opacity: .7; margin: 2px 0 4px; }
+.people-google-map{width:100%;height:min(62vh,560px);border:1px solid var(--line);border-radius:14px}
+.people-map-pins{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.people-map-pin{padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.people-map-pin::before{content:"📍 "}
+.people-map-pin.selected{background:var(--navy);color:#fff;border-color:var(--navy)}
+.people-map-info{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45}
+.people-map-info[hidden]{display:none}
+.people-map-info .pmi-name{font-weight:700}
+.people-map-info .pmi-meta{font-size:12px;opacity:.7;margin:2px 0 4px}
 
 .person-hl {
   background: #ffe08a;
@@ -3131,8 +3083,7 @@ tr.best .opt-tag {
 
     <div id="peopleView" class="people-view" hidden>
       <div class="people-toolbar">
-        <input type="search" id="peopleSearch" class="search-box people-search" placeholder="Search connections…" aria-label="Search connections" autocomplete="off">
-        <button class="people-map-btn" id="peopleMapBtn" type="button" aria-pressed="false">Map</button>
+        <div class="people-search-wrap"><input type="search" id="peopleSearch" class="search-box people-search" placeholder="Search connections…" aria-label="Search connections" autocomplete="off"><button class="people-map-btn" id="peopleMapBtn" type="button" aria-pressed="false">Map</button></div>
         <button class="person-add-btn" id="addPersonBtn" type="button">+ Add connection</button>
       </div>
       <div class="person-form" id="personForm" hidden>
@@ -3158,13 +3109,8 @@ tr.best .opt-tag {
       </div>
       <div class="people-map-wrap" id="peopleMapWrap" hidden>
         <div class="people-map-note" id="peopleMapNote"></div>
-        <div class="people-map-box" id="peopleMapBox">
-          <div class="people-map-inner" id="peopleMapInner"></div>
-          <div class="people-map-zoom">
-            <button type="button" id="peopleMapZoomIn" aria-label="Zoom map in">+</button>
-            <button type="button" id="peopleMapZoomOut" aria-label="Zoom map out">−</button>
-          </div>
-        </div>
+        <iframe id="peopleGoogleMap" class="people-google-map" title="Connections in Japan on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://maps.google.com/maps?q=Japan&z=5&output=embed"></iframe>
+        <div class="people-map-pins" id="peopleMapPins" aria-label="Connection pins"></div>
         <div class="people-map-info" id="peopleMapInfo" hidden></div>
       </div>
       <div class="people-group">The Team</div>
@@ -6162,8 +6108,7 @@ window.peopleOnShow = function () {};
   // ---- Map view: pins for connections with a known Japan city ----
   // Locations come only from the cards themselves: an explicit per-card city
   // below, a city named in the card text, or the card's city category.
-  // Pins are approximate city-level positions on a simple drawn map of Japan
-  // (no map tiles / API key, so it works anywhere the page does).
+  // Pins load in an official Google Maps embed (no API key needed).
   const MAP_PLACES = {
     toyohashi: ["Toyohashi", 34.77, 137.39], gamagori: ["Gamagori", 34.83, 137.22],
     nagoya: ["Nagoya", 35.18, 136.91], hamamatsu: ["Hamamatsu", 34.71, 137.73],
@@ -6217,27 +6162,15 @@ window.peopleOnShow = function () {};
     const group = grid ? grid.getAttribute("data-group") : "";
     return MAP_GROUP_PLACE[group] || null;
   }
-  // Rough Japan outline as [lat, lng] polygons (Hokkaido, Honshu, Shikoku, Kyushu).
-  const MAP_LAND = [
-    [[41.4,140.4],[42.6,140.4],[43.3,140.0],[43.6,141.0],[44.0,141.7],[45.4,141.9],[45.4,142.3],[44.0,143.8],[43.3,145.8],[42.3,143.7],[42.0,143.0],[41.9,141.5]],
-    [[33.9,130.9],[34.4,132.5],[34.6,133.9],[34.7,135.2],[33.5,135.8],[34.6,136.9],[34.8,137.4],[34.6,138.4],[34.6,138.9],[35.4,139.6],[35.0,140.3],[35.7,140.9],[36.8,140.9],[38.3,141.0],[39.5,141.9],[40.9,141.5],[40.8,140.7],[39.7,140.1],[38.9,139.8],[37.9,139.0],[36.8,137.2],[36.6,136.6],[35.9,136.1],[35.5,135.4],[35.5,134.2],[35.5,133.0],[34.6,131.5]],
-    [[33.4,133.0],[33.9,134.7],[34.2,134.0],[34.0,132.9]],
-    [[31.0,130.6],[32.8,130.2],[33.9,130.9],[33.6,131.9],[32.8,131.9],[31.4,131.4]]
-  ];
-  function mapXY(lat, lng) { return [(lng - 129) / 17 * 100, (45.8 - lat) / 15.3 * 100]; }
-  let mapMode = false;
-  let mapScale = 1, mapPanX = 0, mapPanY = 0;
-  const mapBtn = document.getElementById("peopleMapBtn");
-  const mapWrap = document.getElementById("peopleMapWrap");
-  const mapInner = document.getElementById("peopleMapInner");
-  const mapNote = document.getElementById("peopleMapNote");
-  const mapInfo = document.getElementById("peopleMapInfo");
-  function applyMapTransform() {
-    if (mapInner) mapInner.style.transform =
-      "translate(" + mapPanX + "px," + mapPanY + "px) scale(" + mapScale + ")";
-  }
+  let mapMode=false;
+  const mapBtn=document.getElementById("peopleMapBtn");
+  const mapWrap=document.getElementById("peopleMapWrap");
+  const mapPins=document.getElementById("peopleMapPins");
+  const mapFrame=document.getElementById("peopleGoogleMap");
+  const mapNote=document.getElementById("peopleMapNote");
+  const mapInfo=document.getElementById("peopleMapInfo");
   function renderPeopleMap(q) {
-    if (!mapMode || !mapInner) return;
+    if (!mapMode) return;
     q = (q || "").trim().toLowerCase();
     const pins = [];
     view.querySelectorAll(".person-card").forEach(card => {
@@ -6256,45 +6189,30 @@ window.peopleOnShow = function () {};
       if (q && (name + " " + blurb + " " + category + " " + MAP_PLACES[place][0]).toLowerCase().indexOf(q) === -1) return;
       pins.push({ place: place, name: name, category: category, blurb: blurb });
     });
-    if (mapNote) mapNote.textContent = pins.length + " connection" + (pins.length === 1 ? "" : "s") +
-      " in Japan — approximate city locations. Tap a pin for who is there." +
-      (q ? " Filtered by your search." : "");
-    let svg = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">';
-    MAP_LAND.forEach(poly => {
-      svg += '<polygon class="people-map-land" points="' +
-        poly.map(pt => mapXY(pt[0], pt[1]).map(v => v.toFixed(1)).join(",")).join(" ") + '"/>';
-    });
-    svg += "</svg>";
-    mapInner.innerHTML = svg;
-    const seenAt = {};
+    if (mapNote) mapNote.textContent = pins.length + " connection" + (pins.length===1?"":"s") + " in Japan on Google Maps — tap a pin below to drop it on the map." + (q ? " Filtered by your search." : "");
+    if (!mapPins) return;
+    mapPins.innerHTML = "";
     pins.forEach(pin => {
       const info = MAP_PLACES[pin.place];
-      const xy = mapXY(info[1], info[2]);
-      const n = seenAt[pin.place] = (seenAt[pin.place] || 0) + 1;
-      // Fan same-city pins out in a small ring so each stays tappable.
-      const ang = (n - 1) * 2.4, rad = n === 1 ? 0 : 14;
       const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "people-map-pin";
-      btn.style.left = "calc(" + xy[0].toFixed(2) + "% + " + Math.round(Math.cos(ang) * rad) + "px)";
-      btn.style.top = "calc(" + xy[1].toFixed(2) + "% + " + Math.round(Math.sin(ang) * rad) + "px)";
+      btn.type = "button"; btn.className = "people-map-pin";
+      btn.textContent = pin.name + " — " + info[0];
       btn.title = pin.name + " — " + info[0];
       btn.setAttribute("aria-label", pin.name + ", " + pin.category + ", " + info[0]);
       btn.addEventListener("click", () => {
-        mapInner.querySelectorAll(".people-map-pin.selected").forEach(el => el.classList.remove("selected"));
+        mapPins.querySelectorAll(".people-map-pin.selected").forEach(el=>el.classList.remove("selected"));
         btn.classList.add("selected");
+        if (mapFrame) mapFrame.src = "https://maps.google.com/maps?q=" + info[1] + "," + info[2] + "&z=11&output=embed";
         if (!mapInfo) return;
-        mapInfo.hidden = false;
-        mapInfo.innerHTML = "";
-        const nm = document.createElement("div"); nm.className = "pmi-name"; nm.textContent = pin.name;
-        const meta = document.createElement("div"); meta.className = "pmi-meta";
-        meta.textContent = pin.category + " · " + info[0] + " (approx.)";
-        const bl = document.createElement("div"); bl.textContent = pin.blurb;
-        mapInfo.appendChild(nm); mapInfo.appendChild(meta); mapInfo.appendChild(bl);
+        mapInfo.hidden = false; mapInfo.innerHTML = "";
+        const nm=document.createElement("div"); nm.className="pmi-name"; nm.textContent=pin.name;
+        const meta=document.createElement("div"); meta.className="pmi-meta"; meta.textContent=pin.category+" · "+info[0]+" (approx.)";
+        const bl=document.createElement("div"); bl.textContent=pin.blurb;
+        const a=document.createElement("a"); a.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(info[0]+", Japan"); a.target="_blank"; a.rel="noopener"; a.textContent="Open in Google Maps";
+        mapInfo.append(nm,meta,bl,a);
       });
-      mapInner.appendChild(btn);
+      mapPins.appendChild(btn);
     });
-    applyMapTransform();
   }
   if (mapBtn && mapWrap) {
     mapBtn.addEventListener("click", () => {
@@ -6309,30 +6227,6 @@ window.peopleOnShow = function () {};
       if (!mapMode) filterPeople();
       else renderPeopleMap(searchInput ? searchInput.value : "");
     });
-    const zoomIn = document.getElementById("peopleMapZoomIn");
-    const zoomOut = document.getElementById("peopleMapZoomOut");
-    if (zoomIn) zoomIn.addEventListener("click", () => { mapScale = Math.min(3.5, mapScale * 1.35); applyMapTransform(); });
-    if (zoomOut) zoomOut.addEventListener("click", () => {
-      mapScale = Math.max(1, mapScale / 1.35);
-      if (mapScale === 1) { mapPanX = 0; mapPanY = 0; }
-      applyMapTransform();
-    });
-    const mapBox = document.getElementById("peopleMapBox");
-    if (mapBox) {
-      let drag = null;
-      mapBox.addEventListener("pointerdown", ev => {
-        if (ev.target.closest(".people-map-pin, .people-map-zoom")) return;
-        drag = { x: ev.clientX, y: ev.clientY, panX: mapPanX, panY: mapPanY };
-      });
-      mapBox.addEventListener("pointermove", ev => {
-        if (!drag) return;
-        mapPanX = drag.panX + (ev.clientX - drag.x);
-        mapPanY = drag.panY + (ev.clientY - drag.y);
-        applyMapTransform();
-      });
-      ["pointerup", "pointercancel", "pointerleave"].forEach(t =>
-        mapBox.addEventListener(t, () => { drag = null; }));
-    }
   }
 
   // ---- Collapsible group sections ----
