@@ -21,7 +21,7 @@
 <title>Japan Journey 2026</title>
 <script>
 // Cache freshness self-check: if the server has a newer build, reload once to it.
-const SITE_BUILD = "20261223-1113";
+const SITE_BUILD = "20261223-1130";
 (function () {
   try {
     if (!/^https?:$/.test(location.protocol)) return;
@@ -1492,7 +1492,13 @@ html[data-theme="dark"] .day-head {
 .people-map-wrap { padding: 8px 0 20px; }
 .people-map-wrap[hidden] { display: none; }
 .people-map-note { font-size: 13px; opacity: .7; margin: 2px 0 8px; }
-.people-google-map{width:100%;height:min(62vh,560px);border:1px solid var(--line);border-radius:14px}
+.people-map-stage{position:relative;width:100%;height:min(62vh,560px);border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none;cursor:grab;background:#e8eef2}
+.people-map-stage:active{cursor:grabbing}
+.people-google-map{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.people-map-dot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#d93025;border:2.5px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.55);cursor:pointer;padding:0;z-index:3}
+.people-map-dot:hover,.people-map-dot.selected{background:#1a73e8;transform:scale(1.35);z-index:4}
+.people-map-zoom{position:absolute;right:10px;top:10px;z-index:5;display:flex;flex-direction:column;gap:6px}
+.people-map-zoom button{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:#fff;color:#111;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.3)}
 .people-map-pins{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .people-map-pin{padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
 .people-map-pin::before{content:"📍 "}
@@ -3109,7 +3115,7 @@ tr.best .opt-tag {
       </div>
       <div class="people-map-wrap" id="peopleMapWrap" hidden>
         <div class="people-map-note" id="peopleMapNote"></div>
-        <iframe id="peopleGoogleMap" class="people-google-map" title="Connections in Japan on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://maps.google.com/maps?q=Japan&z=5&output=embed"></iframe>
+        <div class="people-map-stage" id="peopleMapStage"><iframe id="peopleGoogleMap" class="people-google-map" title="Connections in Japan on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://maps.google.com/maps?ll=36.4,138.3&z=6&output=embed"></iframe><div id="peopleMapDots"></div><div class="people-map-zoom"><button type="button" id="peopleMapZoomIn" aria-label="Zoom in">+</button><button type="button" id="peopleMapZoomOut" aria-label="Zoom out">−</button></div></div>
         <div class="people-map-pins" id="peopleMapPins" aria-label="Connection pins"></div>
         <div class="people-map-info" id="peopleMapInfo" hidden></div>
       </div>
@@ -6169,6 +6175,57 @@ window.peopleOnShow = function () {};
   const mapFrame=document.getElementById("peopleGoogleMap");
   const mapNote=document.getElementById("peopleMapNote");
   const mapInfo=document.getElementById("peopleMapInfo");
+
+  // Dots overlay: Google embed (output=embed) only supports ONE pin and
+  // q=<kml-url> / KmlLayer are deprecated, so all dots are positioned over
+  // the Google basemap with Web-Mercator math synced to its center/zoom.
+  // Drag pans (iframe reloads on release), +/- zooms; dots stay aligned.
+  let mapCenter=[36.4,138.3], mapZoom=6, mapPinsCache=[], mapSelected=null;
+  const mapStage=document.getElementById("peopleMapStage");
+  const mapDots=document.getElementById("peopleMapDots");
+  function worldPx(lat,lng,z){const s=256*Math.pow(2,z);const x=(lng+180)/360*s;const sin=Math.sin(lat*Math.PI/180);const y=(0.5-Math.log((1+sin)/(1-sin))/(4*Math.PI))*s;return [x,y];}
+  function syncMapFrame(){if(mapFrame)mapFrame.src="https://maps.google.com/maps?ll="+mapCenter[0].toFixed(5)+","+mapCenter[1].toFixed(5)+"&z="+mapZoom+"&output=embed";}
+  function selectMapDot(pin){mapSelected=pin?pin.name:null;if(mapDots)mapDots.querySelectorAll(".people-map-dot").forEach(d=>d.classList.toggle("selected",d.title.startsWith((pin?pin.name:"")+" —")));}
+  function renderMapDots(pins){
+    mapPinsCache=pins; if(!mapDots||!mapStage)return;
+    const W=mapStage.clientWidth||800,H=mapStage.clientHeight||500;
+    const c=worldPx(mapCenter[0],mapCenter[1],mapZoom);
+    const seen={}; mapDots.innerHTML="";
+    pins.forEach(pin=>{
+      const info=MAP_PLACES[pin.place]; const pt=worldPx(info[1],info[2],mapZoom);
+      const n=seen[pin.place]=(seen[pin.place]||0)+1;
+      const ang=(n-1)*2.4, rad=n===1?0:11+Math.floor((n-1)/6)*9;
+      const x=W/2+(pt[0]-c[0])+Math.cos(ang)*rad, y=H/2+(pt[1]-c[1])+Math.sin(ang)*rad;
+      if(x<-20||y<-20||x>W+20||y>H+20)return;
+      const d=document.createElement("button");d.type="button";d.className="people-map-dot"+(mapSelected===pin.name?" selected":"");
+      d.style.left=x+"px";d.style.top=y+"px";d.title=pin.name+" — "+info[0];
+      d.setAttribute("aria-label","Map dot: "+pin.name+", "+info[0]);
+      d.addEventListener("click",ev=>{ev.stopPropagation();
+        const btn=[...mapPins.querySelectorAll(".people-map-pin")].find(b=>b.textContent.startsWith(pin.name+" —"));
+        if(btn)btn.click(); else selectMapDot(pin);});
+      mapDots.appendChild(d);
+    });
+  }
+  function fitMapZoom(){
+    if(!mapStage)return; const W=mapStage.clientWidth||800,H=mapStage.clientHeight||500;
+    // fit lng 129.5..146.5, lat 30.8..45.6
+    for(let z=8;z>=4;z--){const a=worldPx(45.6,129.5,z),b=worldPx(30.8,146.5,z);
+      if(b[0]-a[0]<=W&&b[1]-a[1]<=H){mapZoom=z;break;} mapZoom=4;}
+    mapCenter=[37.6,138.0]; syncMapFrame();
+  }
+  const zin=document.getElementById("peopleMapZoomIn"),zout=document.getElementById("peopleMapZoomOut");
+  if(zin)zin.addEventListener("click",()=>{mapZoom=Math.min(12,mapZoom+1);syncMapFrame();renderMapDots(mapPinsCache);});
+  if(zout)zout.addEventListener("click",()=>{mapZoom=Math.max(4,mapZoom-1);syncMapFrame();renderMapDots(mapPinsCache);});
+  if(mapStage){
+    let drag=null;
+    mapStage.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;drag={x:e.clientX,y:e.clientY,c:worldPx(mapCenter[0],mapCenter[1],mapZoom)};mapStage.setPointerCapture(e.pointerId);});
+    mapStage.addEventListener("pointermove",e=>{if(!drag)return;const s=256*Math.pow(2,mapZoom);
+      const wx=drag.c[0]-(e.clientX-drag.x),wy=drag.c[1]-(e.clientY-drag.y);
+      mapCenter=[Math.atan(Math.sinh(Math.PI*(1-2*wy/s)))*180/Math.PI,wx/s*360-180];
+      renderMapDots(mapPinsCache);});
+    mapStage.addEventListener("pointerup",()=>{if(drag){drag=null;syncMapFrame();}});
+    window.addEventListener("resize",()=>{if(mapMode)renderMapDots(mapPinsCache);});
+  }
   function renderPeopleMap(q) {
     if (!mapMode) return;
     q = (q || "").trim().toLowerCase();
@@ -6189,7 +6246,8 @@ window.peopleOnShow = function () {};
       if (q && (name + " " + blurb + " " + category + " " + MAP_PLACES[place][0]).toLowerCase().indexOf(q) === -1) return;
       pins.push({ place: place, name: name, category: category, blurb: blurb });
     });
-    if (mapNote) mapNote.textContent = pins.length + " connection" + (pins.length===1?"":"s") + " in Japan on Google Maps — tap a pin below to drop it on the map." + (q ? " Filtered by your search." : "");
+    if (mapNote) mapNote.textContent = pins.length + " connection" + (pins.length===1?"":"s") + " in Japan — red dots on Google Maps. Tap a dot." + (q ? " Filtered by your search." : "");
+    renderMapDots(pins);
     if (!mapPins) return;
     mapPins.innerHTML = "";
     pins.forEach(pin => {
@@ -6202,7 +6260,7 @@ window.peopleOnShow = function () {};
       btn.addEventListener("click", () => {
         mapPins.querySelectorAll(".people-map-pin.selected").forEach(el=>el.classList.remove("selected"));
         btn.classList.add("selected");
-        if (mapFrame) mapFrame.src = "https://maps.google.com/maps?q=" + info[1] + "," + info[2] + "&z=11&output=embed";
+        selectMapDot(pin);
         if (!mapInfo) return;
         mapInfo.hidden = false; mapInfo.innerHTML = "";
         const nm=document.createElement("div"); nm.className="pmi-name"; nm.textContent=pin.name;
@@ -6225,7 +6283,7 @@ window.peopleOnShow = function () {};
       });
       if (noMatchEl && mapMode) noMatchEl.hidden = true;
       if (!mapMode) filterPeople();
-      else renderPeopleMap(searchInput ? searchInput.value : "");
+      else { fitMapZoom(); renderPeopleMap(searchInput ? searchInput.value : ""); }
     });
   }
 
