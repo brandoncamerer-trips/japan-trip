@@ -21,7 +21,7 @@
 <title>Japan Journey 2026</title>
 <script>
 // Cache freshness self-check: if the server has a newer build, reload once to it.
-const SITE_BUILD = "20261227-1422";
+const SITE_BUILD = "20261227-1611";
 (function () {
   try {
     if (!/^https?:$/.test(location.protocol)) return;
@@ -2890,6 +2890,15 @@ tr.best .opt-tag {
   body.nav-open{overflow:hidden}
 }
 @media print{.views-row,.hamburger-btn,.nav-overlay{display:none!important}.hero,.page{margin-left:0}}
+
+/* Archive group in sidebar/drawer: collapsed by default */
+.views-row .archive-toggle{display:block!important;width:100%;text-align:left;border-radius:12px;padding:11px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.views-row .archive-menu{display:none;position:static;box-shadow:none;border:none;background:transparent;padding:4px 0 0 14px;min-width:0}
+.views-row .archive-menu.open{display:flex}
+.views-row .submenu-toggle{display:block!important}
+.views-row .submenu{display:none}
+.views-row .submenu.open{display:flex;flex-direction:column;gap:2px;padding-left:14px}
+@media (max-width:900px){.views-row .archive-toggle{padding:13px 14px;font-size:16px}}
 </style>
 </head>
 
@@ -3002,15 +3011,8 @@ tr.best .opt-tag {
             type="button"
             aria-haspopup="true"
             aria-expanded="false"
-          >More ▾</button>
+          >Archive ▾</button>
           <div class="archive-menu" id="archiveMenu" role="menu">
-            <button
-              class="view-tab archive-item"
-              data-view="links"
-              role="tab"
-              aria-selected="false"
-              type="button"
-            >Links</button>
             <button
               class="view-tab archive-item"
               data-view="language"
@@ -3999,51 +4001,7 @@ tr.best .opt-tag {
       <p>Sequim Bible Church designated Japan mission fund &mdash; board approval needed &mdash; with friends-and-family giving toward the $26,991.43 trip budget.</p>
     </div>
 
-<div id="linksView" class="links-view" hidden>
-      <h2>Expenses</h2>
-      <ul class="links-list"><li><a href="https://docs.google.com/spreadsheets/d/17QoQflYAm7TTNCb7SOv8JIKBrER1x-5QHG7VDxJvMN8/edit" target="_blank" rel="noopener">Japan Trip Expenses 2027 (Google Sheet)</a> &mdash; every expense tracked against budget.</li></ul>
-      <h2>Hotels</h2>
-      <ul class="links-list">
-        <li><a href="https://www.arcriche.jp/" target="_blank" rel="noopener">Hotel Arc Riche Toyohashi</a> &mdash; where the crew stayed Nov 11&ndash;12, 1 minute from the station.</li>
-        <li><a href="https://www.booking.com/hotel/jp/loisir-toyohashi.html" target="_blank" rel="noopener">Loisir Hotel Toyohashi</a> &mdash; the only hotel fitting all five in one room (Triple, 31.5 sqm, ~$221/night); 2 mi out, station shuttle.</li>
-      </ul>
-      <h2>Airbnbs</h2>
-      <ul class="links-list">
-        <li><a href="https://www.airbnb.com/rooms/1289320205365934306" target="_blank" rel="noopener">Vancouver house (Airbnb)</a> &mdash; booked Jan 10&ndash;12, 2027, $614.07, reservation HMT5B5QQHP; 7887 Montcalm St, before the ZIPAIR flight.</li>
-        <li><a href="https://www.airbnb.com/rooms/620858834320444065" target="_blank" rel="noopener">VOGUE Chiba (Airbnb)</a> &mdash; booked Jan 13&ndash;16, 2027, $481.99, reservation HMKQKCDARY; first stay after landing at Narita.</li>
-        <li><a href="https://www.airbnb.com/rooms/1722161551457009845" target="_blank" rel="noopener">Station house (Airbnb)</a> &mdash; 2-minute walk from Toyohashi Station; an option for the Jan 31&ndash;Apr 7 stretch.</li>
-        <li><a href="https://www.airbnb.com/rooms/1349679902779278511" target="_blank" rel="noopener">Yagyubashi house (Airbnb)</a> &mdash; booked Jan 16&ndash;31, 2027, $2,541.54, reservation HMZNRE8PJP; sleeps 10, 2 free parking, Maeda-minamicho.</li>
-        <li><a href="https://www.airbnb.com/rooms/1558044175421711398" target="_blank" rel="noopener">Saaya&rsquo;s renovated house (Airbnb)</a> &mdash; sleeps 13, free parking for 2, ~15&ndash;20 min walk from the station; checked Nov 26 &mdash; open Jan 10&ndash;Apr 4 only, blocked Apr 4&ndash;7, so not a full-stay booking.</li>
-        <li><a href="https://www.airbnb.com/rooms/1811329175718214587" target="_blank" rel="noopener">Gamagori house (Airbnb)</a> &mdash; whole house with parking; &yen;382,047/month; looks clean.</li>
-        <li><a href="https://www.airbnb.com/rooms/1350640394616069969" target="_blank" rel="noopener">Container trailer in Kota (Airbnb)</a> &mdash; loft-style, free mosaic art, 4 futons + infant free, walk to JR Kota Station; ~$3,869/mo.</li>
-        <li><a href="https://www.airbnb.com/rooms/1626854299272628711" target="_blank" rel="noopener">Atelier container trailer in Kota (Airbnb)</a> &mdash; on-site atelier (extra fee), 4 futons + infant free, near JR Kota Station; ~$5,215/mo.</li>
-      </ul>
-      <h2>Short Term Apartment</h2>
-      <ul class="links-list">
-        <li><a href="https://www.eheya.net/detail/300146460001542000002/" target="_blank" rel="noopener">Freedenheim Shiozaki II</a> &mdash; 2LDK, built 2025, 641 sq ft; building page (monthly listing page is down).</li>
-        <li><a href="https://www.eheya.net/monthly/detail/300146460001321006411/" target="_blank" rel="noopener">New Village Otsuka</a> &mdash; 2LDK, built 2020, 590 sq ft, ~$4,090 for the stay.</li>
-        <li><a href="https://www.eheya.net/monthly/detail/300146460001242006355/" target="_blank" rel="noopener">Espoir K&amp;L II</a> &mdash; 2LDK, built 2020, 579 sq ft, ~$3,900 for the stay; immediate move-in.</li>
-        <li><a href="https://www.eheya.net/monthly/detail/300146460000718001802/" target="_blank" rel="noopener">Maison Fujisawa I</a> &mdash; 2LDK, built 2014, 620 sq ft, ~$3,925 for the stay; in the church&rsquo;s neighborhood.</li>
-        <li><a href="https://www.eheya.net/monthly/detail/300146460000556001096/" target="_blank" rel="noopener">River&middot;Line</a> &mdash; 2LDK, built 2013, 663 sq ft, ~$3,870 for the stay.</li>
-        <li><a href="https://www.eheya.net/monthly/detail/300146460000289002907/" target="_blank" rel="noopener">Cherry Blossom I</a> &mdash; 2LDK, built 2011, 663 sq ft, ~$3,790 for the stay; cheapest in Toyohashi.</li>
-        <li><a href="https://www.eheya.net/monthly/detail/300001320000958004997/" target="_blank" rel="noopener">La Casa Esperanza I</a> &mdash; 3LDK, built 2015, 734 sq ft, ~$4,190 for the stay; Gamagori, mid-Jan move-in.</li>
-        <li><a href="https://www.eheya.net/monthly/detail/300001320001374000002/" target="_blank" rel="noopener">La Fontana</a> &mdash; 2LDK, built 2023, 641 sq ft, ~$4,090 for the stay; Gamagori, newest there.</li>
-        <li><a href="https://www.eheya.net/monthly/detail/300001320000859004197/" target="_blank" rel="noopener">Avanzato</a> &mdash; 2LDK, built 2013, 764 sq ft, ~$3,770 for the stay; Gamagori, biggest 2LDK.</li>
-      </ul>
-      <h2>Churches</h2>
-      <ul class="links-list">
-        <li><a href="https://toyohashigrace.com/" target="_blank" rel="noopener">Toyohashi Grace Baptist Church</a> &mdash; Pastor Takuji Yamazaki.</li>
-        <li><a href="https://gama-bc.net/" target="_blank" rel="noopener">Gamagori Baptist Church</a> &mdash; Pastor Akira Asada.</li>
-        <li><a href="http://hikarinosono.info/" target="_blank" rel="noopener">Hikari no Sono (Garden of Light)</a> &mdash; Gamagori Baptist&rsquo;s bilingual preschool (Japanese/English), at the church.</li>
-      </ul>
-      <h2>The cities</h2>
-      <ul class="links-list">
-        <li><a href="https://en.wikipedia.org/wiki/Toyohashi" target="_blank" rel="noopener">Toyohashi &mdash; Wikipedia</a></li>
-        <li><a href="https://en.wikipedia.org/wiki/Gamag%C5%8Dri" target="_blank" rel="noopener">Gamagori &mdash; Wikipedia</a></li>
-      </ul>
-    </div>
-
-    <div id="trainView" class="train-view" hidden></div>
+<div id="trainView" class="train-view" hidden></div>
 
         <div id="snakeView" class="snake-view" hidden>
       <div class="games-pick" role="group" aria-label="Choose a game">
@@ -5681,6 +5639,7 @@ window.addEventListener(
 // Every deploy to this site, newest first. Times are Pacific.
 // MAINTENANCE: prepend one entry per deploy (date, time, one-line summary).
 const CHANGELOG = [
+  { d: "2026-12-27", t: "4:11 PM", s: "Links section removed; Archive group restored in navigation, collapsed by default." },
   { d: "2026-12-27", t: "2:22 PM", s: "Navigation changed to sidebar (desktop) / hamburger drawer (mobile); Newsletter tab added with the Camerer Japan Newsletter (no family picture)." },
   { d: "2026-12-24", t: "10:34 PM", s: "Itinerary: Jan 12 leave Vancouver Airbnb 7:30 AM for YVR; ZIPAIR counter 7:55–9:55 AM." },
   { d: "2026-12-24", t: "2:07 PM", s: "Itinerary: Vancouver stay with parents and Oma; Oma drives the car back." },
@@ -6060,7 +6019,7 @@ document.querySelectorAll(".view-tab").forEach(tab => {
     // Archive dropdown: highlight the Archive tab when an archived view is
     // showing, and close the menu after a selection.
     const archiveToggle = document.getElementById("archiveToggle");
-    if (archiveToggle) archiveToggle.classList.toggle("active", ["links", "language", "ministry", "timeline", "trains", "map", "snake"].includes(view));
+    if (archiveToggle) archiveToggle.classList.toggle("active", ["language", "ministry", "timeline", "trains", "map", "snake"].includes(view));
     const sbcToggle = document.getElementById("sbcToggle");
     if (sbcToggle) sbcToggle.classList.toggle("active", view === "timeline" || view === "trains" || view === "map" || view === "snake");
     closeArchiveMenu();
@@ -6075,7 +6034,6 @@ document.querySelectorAll(".view-tab").forEach(tab => {
     document.getElementById("newsletterView").hidden = view !== "newsletter";
     document.getElementById("ministryView").hidden = view !== "ministry";
     document.getElementById("planView").hidden = view !== "plan";
-    document.getElementById("linksView").hidden = view !== "links";
     const languageViewEl = document.getElementById("languageView");
     if (languageViewEl) {
       languageViewEl.hidden = view !== "language";
